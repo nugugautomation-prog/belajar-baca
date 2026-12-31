@@ -4,7 +4,8 @@ import * as M from './mesin.js';
 import { KELOMPOK, AKHIR, KATA, polos, VOKAL, AWAL, PEPET, PETUNJUK, belah, graf, labelKelompok, sebutKelompok } from './kurikulum.js';
 import * as S from './suara.js';
 import * as SK from './sinkron.js';
-import './pasang.js';
+import { siapkanPWA } from './pasang.js';
+import { palingLama } from './ambil.js';
 import { KOLEKSI } from './model.js';
 import { GORES, papanTulis } from './tulis.js';
 import { buatAntariksa } from './antariksa.js';
@@ -463,7 +464,9 @@ window.siapMain = true;
 window.uji = { ucapan: null, S, dunia, alat, get misi() { return misi; }, get kini() { return kini; }, get soal() { return soalKini; }, get siapJawab() { return !!terima; }, data: () => kejadian, get st() { return st; }, M, catat };
 (async () => {
   try {
-    await Promise.all([document.fonts.load('700 100px Andika', 'MmSsBbLl').catch(() => { }), muatGambar(), S.muatBerkas(M.terbuka(st), p => { $('muat').textContent = `Menyiapkan suara… ${Math.round(p * 100)}%`; })]);
+    let gbr = 0, sra = 0; const maju = () => { $('muat').textContent = `Menyiapkan… ${Math.round(gbr * 20 + sra * 80)}%`; };
+    await Promise.all([palingLama(document.fonts.load('700 100px Andika', 'MmSsBbLl').catch(() => { }), 8000), muatGambar().then(() => { gbr = 1; maju(); }), S.muatBerkas(M.terbuka(st), p => { sra = p; maju(); })]);
+    $('muat').textContent = 'Menata dunia…'; await new Promise(ya => setTimeout(ya, 30));
     dunia.antariksa = buatAntariksa(alat); dunia.dinosaurus = buatDinosaurus(alat); dunia.gasing = buatGasing(alat);
     Object.values(dunia).forEach(d => d.ulangDunia()); pasangKoleksi(); ukur(); requestAnimationFrame(putar);
     let tunda = [], beres = []; // catatan dari HP lain digabungkan hanya di luar permainan
@@ -472,7 +475,8 @@ window.uji = { ucapan: null, S, dunia, alat, get misi() { return misi; }, get ki
       if (a.length && gabungkan(a)) { pasangKoleksi(); if (!$('ortu').hidden) laporan(); if (!$('level').hidden) keLevel(namaKini()); if (!$('belajar').hidden) segarkanBelajar(); } b.forEach(f => f());
     };
     SK.sambung({ ambil: lembar, terima: (a, f) => { tunda.push(...a); if (f) beres.push(f); pasang(); }, kabar: () => { if (!$('ortu').hidden) kabarSinkron(); } });
-    $('muat').textContent = ''; $('mulai').disabled = false;
-  } catch (e) { console.error(e); $('muat').textContent = 'Belum berhasil dimuat. Periksa internet, lalu buka ulang.'; }
+    $('muat').textContent = ''; $('mulai').disabled = false; clearTimeout(window.jamMuat); $('coba').hidden = true;
+    S.lanjutkan().finally(siapkanPWA);
+  } catch (e) { console.error(e); $('muat').textContent = `Belum berhasil dimuat (${e.message}). Periksa internet, lalu coba lagi.`; $('coba').hidden = false; }
 })();
 $('mulai').onclick = async () => { $('mulai').disabled = true; $('muat').textContent = 'Sebentar…'; try { await S.nyalakan(); S.setNarator(setel.narator); } catch (e) { console.error(e); } if (dengarHariIni().size >= TARGET) { tampil('pilih'); potret(); S.ucap(['sapa']); } else { tampilBelajar(); S.ucap(['halo', 'dengarkan']); } };

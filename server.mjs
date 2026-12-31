@@ -14,7 +14,7 @@ function muat(dir, awal = '') { for (const f of fs.readdirSync(dir, { withFileTy
 muat(APP);
 // Daftar isi dan nomor versi PWA dihitung dari isi berkas, jadi tidak perlu diubah tangan setiap ada pembaruan.
 const daftar = [...berkas.keys()].filter(u => u !== '/sw.js').sort(), versi = sidik(daftar.map(u => u + sidik(berkas.get(u))).join() + berkas.get('/sw.js'));
-berkas.set('/sw.js', Buffer.from(berkas.get('/sw.js').toString().replace("'__VERSI__'", `'${versi}'`).replace("['__DAFTAR__']", JSON.stringify(daftar.map(u => u.slice(1)).filter(u => u !== 'index.html')))));
+berkas.set('/sw.js', Buffer.from(berkas.get('/sw.js').toString().replace("'__VERSI__'", `'${versi}'`).replace("['__DAFTAR__']", JSON.stringify(daftar.map(u => [u === '/index.html' ? './' : u.slice(1), sidik(berkas.get(u))])))));
 const siap = new Map([...berkas].map(([u, isi]) => { const e = path.extname(u), padat = ['.html', '.js', '.json', '.webmanifest', '.svg'].includes(e); return [u, { isi, gz: padat ? zlib.gzipSync(isi) : null, jenis: JENIS[e], tag: `"${sidik(isi)}"` }]; }));
 const skrip = [...berkas.get('/index.html').toString().matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`).join(' ');
 const KEPALA = {

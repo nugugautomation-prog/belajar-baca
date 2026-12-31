@@ -1,4 +1,5 @@
 // Pemutar suara: berkas narator, rekaman orang tua, dan efek kecil buatan sendiri.
+import { ambil, ambilJson } from './ambil.js';
 // Suara Kak Ceria disimpan per paket (satu berkas berisi banyak potongan); peta.json mencatat letak tiap potongan.
 const PAKET = {}, LETAK = {}, HURUF = [...'abcdefghijklmnopqrstuvwxyz', 'ng', 'ny'].map(h => 'h-' + h);
 export const ada = k => !!(tukar[k] || siap[k] || LETAK[k]);
@@ -23,18 +24,19 @@ async function gudang(mode, kerja) {
 }
 
 // Muat paket yang dibutuhkan dulu; paket lain menyusul di belakang layar. Suara yang gagal dimuat tidak menghentikan game.
+export let lanjutkan = async () => { }; // paket suara berikutnya, dimuat setelah game siap
 export async function muatBerkas(tahap, kabar) {
   try {
-    const peta = await (await fetch('suara/peta.json')).json(); let n = 0;
+    const peta = await ambilJson('suara/peta.json'); let n = 0;
     for (const p in peta) for (const k in peta[p]) LETAK[k] = [p, ...peta[p][k]];
     // nama huruf yang bunyinya sama dengan suku kata: bé, cé, té, ha, ka. Rekaman nama huruf, bila ada, dipakai lebih dulu.
     for (const [h, q] of [['b', 'be'], ['c', 'ce'], ['t', 'te'], ['h', 'ha'], ['k', 'ka']]) LETAK['h-' + h] ||= LETAK['s-' + q];
     for (const h of 'dgpjwyfv') LETAK['s-' + h + 'e'] ||= LETAK['h-' + (h === 'f' ? 'v' : h)]; // dé, gé, pé, jé, wé, yé, fé: nama hurufnya sama dengan suku katanya
     LETAK['k-mi'] ||= LETAK['s-mi']; // kata satu suku: suaranya sama dengan suku katanya
-    const ambil = async p => { const r = await fetch(`suara/${p}.mp3`); if (!r.ok) throw new Error('suara ' + p); mentah[p] = await r.arrayBuffer(); if (ctx) await urai(p); };
+    const muat = async p => { mentah[p] = await ambil(`suara/${p}.mp3`); if (ctx) await urai(p); };
     const semua = Object.keys(peta), dulu = semua.filter(p => !p.startsWith('tahap') || +p.slice(6) <= tahap + 1), nanti = semua.filter(p => !dulu.includes(p));
-    await Promise.all(dulu.map(p => ambil(p).then(() => kabar(++n / dulu.length), e => console.warn(e.message))));
-    (async () => { for (const p of nanti) await ambil(p).catch(e => console.warn(e.message)); })();
+    await Promise.all(dulu.map(p => muat(p).catch(e => console.warn(e.message)).then(() => kabar(++n / dulu.length))));
+    lanjutkan = async () => { for (const p of nanti) await muat(p).catch(e => console.warn(e.message)); };
   } catch (e) { console.warn(e.message); }
 }
 async function urai(p) {

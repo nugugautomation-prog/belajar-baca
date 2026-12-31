@@ -48,6 +48,7 @@ button:not(:disabled):active{transform:scale(.95)}
   <h1>Jelajah Kata</h1>
   <button id="mulai" disabled aria-label="Mulai bermain"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z" fill="#1b2140" stroke="#1b2140" stroke-width="2" stroke-linejoin="round"/></svg></button>
   <p id="muat">Menyiapkan dunia…</p>
+  <button id="coba" class="tbl" hidden>Coba lagi</button>
   <button id="pasang" class="tbl" hidden>Pasang di HP ini</button>
   <small id="sumber">Suara dibuat dengan elevenlabs.io</small>
 </section>
@@ -363,6 +364,8 @@ button:not(:disabled):active{transform:scale(.95)}
 <script type="importmap">{"imports":{"three":"./js/three.module.min.js"}}</script>
 <script type="module" src="js/main.js"></script>
 <script>
+document.getElementById('coba').addEventListener('click',function(){location.reload()});
+window.jamMuat=setTimeout(function(){document.getElementById('coba').hidden=false},30000);
 addEventListener('error',function(e){var m=document.getElementById('muat');if(m&&!window.siapMain)m.textContent='Belum berhasil dimuat. Periksa internet, lalu buka ulang.'},true);
 </script>
 </body>

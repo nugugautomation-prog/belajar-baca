@@ -1,4 +1,5 @@
 // Alat bersama untuk ketiga dunia.
+import { ambilJson } from './ambil.js';
 import * as THREE from 'three';
 export { THREE };
 
@@ -17,7 +18,7 @@ export const jeda = ms => new Promise(r => setTimeout(r, ms));
 // Isi kartu: { teks }, { gambar }, { gambar, dan } untuk dua gambar, atau { gambar, kali } untuk beberapa benda.
 const PIC = {}; let ISI = {};
 export async function muatGambar() {
-  ISI = await (await fetch('data/gambar.json')).json();
+  ISI = await ambilJson('data/gambar.json');
   await Promise.all(Object.entries(ISI).map(([k, v]) => new Promise(ya => { const i = new Image(200, 200); i.onload = i.onerror = ya; i.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 32 32">${v}</svg>`); PIC[k] = i; })));
 }
 export const svgGambar = k => `<svg viewBox="0 0 32 32" aria-hidden="true">${ISI[k] || ''}</svg>`;
