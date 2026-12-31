@@ -17,7 +17,7 @@ const beda = (a, k) => new Set(a.map(x => x[k])).size;
 // Kejadian jawaban: { t:'jawab', m, k:mekanisme, d:nomor hari, b:benar, c:percobaan ke-, h:bantuan, n:jumlah pilihan, j:jawaban, x:target }
 export function terapkan(st, e) {
   if (e.t === 'mulai') { st.mulai = Math.max(st.mulai, e.g); for (let i = 0; i < e.g; i++) for (const m of ['h', 's'].flatMap(a => a === 'h' ? KELOMPOK[i].huruf.map(h => 'h:' + h) : sukuKelompok(i).map(s => 's:' + s))) if (!st.m[m]) Object.assign(rec(st, m), { s: 'kuasa', due: e.d + 1, tingkat: 2 }); puncak(st); return st; }
-  if (e.t === 'level') { const k = e.w + e.g; st.level[k] = Math.max(st.level[k] || 0, e.no); st.main++; return st; }
+  if (e.t === 'level') { const k = e.w + e.g; st.level[k] = Math.max(st.level[k] || 0, e.no); st.main++; st.mulai = Math.max(st.mulai, terbuka(st)); return st; }
   if (e.t === 'tulis') { st.tulis[e.x] = (st.tulis[e.x] || 0) + 1; return st; }
   if (e.t === 'baca') { if (e.nilai === 'belum') { const r = rec(st, 'k:' + e.kata); r.s = 'latih'; r.bukti = []; } return st; }
   if (e.t !== 'jawab') return st;
@@ -45,11 +45,16 @@ export function terapkan(st, e) {
 // Koleksi mengikuti kemampuan dan tidak pernah berkurang: planet tiap 2 huruf, dino tiap 6 suku kata, gasing tiap 6 kata.
 function puncak(st) { const n = { h: 0, s: 0, k: 0 }; for (const m in st.m) if (st.m[m].s === 'kuasa' && m[0] in n) n[m[0]]++; for (const j in n) st.puncak[j] = Math.max(st.puncak[j], n[j]); }
 export const koleksi = st => ({ planet: Math.min(12, 1 + (Math.max(0, st.puncak.h - 5) >> 1)), dino: Math.min(12, 1 + Math.floor(st.puncak.s / 6)), gasing: Math.min(12, 1 + Math.floor(st.puncak.k / 6)) });
-// Kelompok terbuka bila semua huruf dan 70% suku kata kelompok sebelumnya dikuasai.
+// Pasangan huruf dasar berganti setelah JATAH level (di dunia mana pun) supaya anak tidak bosan; yang belum dikuasai tetap diselipkan sebagai ulangan.
+export const JATAH = 3;
+const berjatah = i => KELOMPOK[i].huruf.length > 0 && !KELOMPOK[i].label;
+const levelDi = (st, i) => Object.entries(st.level).reduce((n, [k, v]) => n + (+k.replace(/^\D+/, '') === i ? v : 0), 0);
+// Kelompok juga terbuka lebih cepat bila semua huruf dan 70% suku kata kelompok sebelumnya sudah dikuasai.
 // Kelompok tanpa huruf dan suku kata baru dinilai dari separuh katanya.
 export function kemajuan(st, i) {
   const G = KELOMPOK[i], h = G.huruf.filter(x => kuasa(st, 'h:' + x)).length, s = sukuKelompok(i), pakaiKata = !s.length, n = pakaiKata ? G.kata.filter(k => kuasa(st, 'k:' + polos(k))).length : s.filter(x => kuasa(st, 's:' + x)).length, perlu = pakaiKata ? Math.ceil(G.kata.length / 2) : Math.ceil(s.length * .7);
-  return { huruf: h, kurangHuruf: G.huruf.length - h, suku: n, perlu, satuan: pakaiKata ? 'kata' : 'suku kata', selesai: h === G.huruf.length && n >= perlu, bagian: (h + Math.min(n, perlu)) / (G.huruf.length + perlu) };
+  const kuat = h === G.huruf.length && n >= perlu, lv = berjatah(i) ? Math.min(JATAH, levelDi(st, i)) : 0;
+  return { huruf: h, kurangHuruf: G.huruf.length - h, suku: n, perlu, satuan: pakaiKata ? 'kata' : 'suku kata', selesai: kuat || lv >= JATAH, sisaLevel: berjatah(i) ? JATAH - lv : 0, bagian: Math.max((h + Math.min(n, perlu)) / (G.huruf.length + perlu), lv / JATAH) };
 }
 export function terbuka(st) { let i = Math.min(AKHIR, st.mulai); while (i < AKHIR && kemajuan(st, i).selesai) i++; return i; }
 const tepat = (st, m) => st.m[m]?.tepat || 0;
