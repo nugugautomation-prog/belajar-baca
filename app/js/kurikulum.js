@@ -39,8 +39,8 @@ export const AWAL = {
 // Sebuah baris baru tampil setelah gambar dan suaranya tersedia.
 export const CONTOH = Object.fromEntries(Object.entries({
   b: 'batu bintang buku bebek bola', c: 'cabe cicak cumi ceri coklat', d: 'dadu dino duku delman domba', f: '- - - - foto',
-  g: 'gajah gigi gunung gembok gorila', h: 'harimau hiu hujan helikopter hotel', j: 'jagung jilbab jus jeli -', k: 'kuda kiwi kucing keju kopi',
-  l: 'labu lilin lumbalumba lemon loli', m: 'mata mi mulut meja mobil', n: 'nanas ninja nuri nenek nol', p: 'paku pisang pulpen pensil pohon',
+  g: 'gajah gigi gunung gembok gorila', h: 'harimau hiu hujan helikopter hotel', j: 'jagung jilbab jus jeli -', k: 'kaki kiwi kucing keju kopi',
+  l: 'labu lilin lumba-lumba lemon loli', m: 'mata mi mulut meja mobil', n: 'nanas ninja nuri nenek nol', p: 'paku pisang pulpen pensil pohon',
   r: 'raja - rusa rel roti', s: 'sapi siput susu sendok sosis', t: 'tahu tikus tupai teko topi', v: 'vas vila - - voli',
   w: 'wajan - - - wortel', y: '- - - - yoyo', z: '- - - zebra -',
 }).map(([h, s]) => [h, s.split(' ').map((kata, i) => kata === '-' ? null : { suku: h + VOKAL[i], kata }).filter(Boolean)]));
@@ -60,4 +60,4 @@ for (const s in PETUNJUK) PETUNJUK[s].sort((a, b) => a.ke - b.ke);
 export const sukuKelompok = i => (KELOMPOK[i].unit || KELOMPOK[i].huruf.flatMap(h => VOKAL.map(v => h + v)).filter(s => PETUNJUK[s]));
 export const DILATIH = {}; // suku kata -> kelompok pertama yang melatihnya
 KELOMPOK.forEach((_, i) => { for (const s of sukuKelompok(i)) DILATIH[s] ??= i; });
-export const GAMBAR = [...new Set([...Object.values(CONTOH).flat().map(c => c.kata), ...Object.keys(KATA).filter(k => KATA[k].gambar), ...TAMBAHAN.map(polos), ...Object.values(AWAL).flat().map(polos)])];
+export const GAMBAR = [...new Set([...Object.values(CONTOH).flat().map(c => polos(c.kata)), ...Object.keys(KATA).filter(k => KATA[k].gambar), ...TAMBAHAN.map(polos), ...Object.values(AWAL).flat().map(polos)])];

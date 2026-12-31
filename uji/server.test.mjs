@@ -15,3 +15,7 @@ test('catatan bertahan setelah server mati mendadak', async () => { await mati('
 test('tanpa kode keluarga, game tetap terbuka dan penyamaan mati', async () => { await mati(); await nyala({ KODE_KELUARGA: 'pendek' }); assert.equal((await fetch(A + '/')).status, 200); assert.equal((await api('kejadian', {}, 'pendek')).status, 503); });
 test('semua berkas game ikut tersimpan di git', async t => { const { execFileSync } = await import('node:child_process'); if (!fs.existsSync('.git')) return t.skip('bukan salinan git'); assert.equal(execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', 'app']).toString().trim(), ''); });
 test('gambar tersedia di server', async () => { await mati(); await nyala(); const r = await fetch(A + '/data/gambar.json'); assert.equal(r.status, 200); assert.ok(Object.keys(await r.json()).length > 10); });
+test('contoh kata cocok dengan suku katanya, dan gambar serta suaranya ada', async () => {
+  const { CONTOH, polos } = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync('app/js/kurikulum.js', 'utf8'))), gambar = JSON.parse(fs.readFileSync('app/data/gambar.json')), klip = Object.assign({}, ...Object.values(JSON.parse(fs.readFileSync('app/suara/peta.json'))));
+  for (const c of Object.values(CONTOH).flat()) { const k = polos(c.kata); assert.ok(c.kata.startsWith(c.suku), `${c.kata} bukan contoh ${c.suku}`); assert.ok(gambar[k], 'gambar ' + k); assert.ok(klip['k-' + k] || klip['s-' + k], 'suara ' + k); }
+});
