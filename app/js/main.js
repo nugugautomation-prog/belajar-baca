@@ -1,7 +1,7 @@
 // Alur level, tangga bantuan, pencatatan, peta kelompok huruf, dan area orang tua.
 import { THREE, jeda, samakanKartu, muatGambar, svgGambar, rasioKartu } from './bantu3d.js';
 import * as M from './mesin.js';
-import { KELOMPOK, AKHIR, KATA, polos, VOKAL, AWAL, PEPET, PETUNJUK, belah, graf, labelKelompok, sebutKelompok } from './kurikulum.js';
+import { CONTOH, KELOMPOK, AKHIR, KATA, polos, VOKAL, AWAL, PEPET, PETUNJUK, belah, graf, labelKelompok, sebutKelompok } from './kurikulum.js';
 import * as S from './suara.js';
 import * as SK from './sinkron.js';
 import { siapkanPWA } from './pasang.js';
@@ -177,9 +177,11 @@ function isiKartu(m) {
   }
   // huruf: namanya dulu beberapa kali, lalu suku katanya, lalu kata-katanya
   const kataHuruf = x === 'ng' ? [['bin', 'ta', 'ng'], ['pi', 'sa', 'ng'], ['u', 'da', 'ng']].map(kata => ({ kata, ke: 2 })) : urut([...new Set([...(AWAL[x] || []).map(polos), ...Object.keys(KATA).filter(k => k.startsWith(x) && KATA[k].gambar && KATA[k].kelompok !== PEPET && !(x === 'n' && k.startsWith('ny')))])].map(k => ({ kata: [x, k.slice(x.length)], ke: 0 })));
-  const g = kataHuruf.slice(0, 3), nama = ['h-' + x, ...(x === 'ng' ? ['s-nga'] : x === 'ny' ? ['s-nya'] : [])].find(S.ada), suku = VOKAL.includes(x) ? [] : sukuHuruf(x);
+  // huruf mati: satu contoh per suku kata; baris tanpa suara disembunyikan dulu
+  const bunyiKata = k => S.ada('k-' + k) ? 'k-' + k : S.ada('s-' + k) ? 's-' + k : null;
+  const g = CONTOH[x] ? CONTOH[x].filter(c => bunyiKata(c.kata)).map(c => ({ kata: [c.suku, c.kata.slice(c.suku.length)], ke: 0, bunyi: bunyiKata(c.kata) })) : kataHuruf.slice(0, 3), nama = ['h-' + x, ...(x === 'ng' ? ['s-nga'] : x === 'ny' ? ['s-nya'] : [])].find(S.ada), suku = VOKAL.includes(x) ? [] : sukuHuruf(x);
   return { ubin: [x[0].toUpperCase() + x.slice(1), x], jenis: 'huruf', gambar: g, suku, nama, ibu: `Ucapkan bersama: "${SEBUT[x] || x}"${suku.length ? `, lalu "${suku.slice(0, 3).join(', ')}"` : ''}${g.length ? `, lalu "${g[0].kata.join('')}"` : ''}.`,
-    bagian: [{ tampak: 'ubin', langkah: nama ? [{ k: 'ini' }, { k: nama, u: 'semua' }, { k: nama, u: 'semua' }] : [], tiru: nama }, { tampak: 'suku', langkah: suku.map((q, i) => ({ k: 's-' + q, s: i, ikut: true })) }, { tampak: 'gambar', langkah: g.map((q, i) => ({ k: 'k-' + q.kata.join(''), g: i, ikut: true })) }] };
+    bagian: [{ tampak: 'ubin', langkah: nama ? [{ k: 'ini' }, { k: nama, u: 'semua' }, { k: nama, u: 'semua' }] : [], tiru: nama }, { tampak: 'suku', langkah: suku.map((q, i) => ({ k: 's-' + q, s: i, ikut: true })) }, { tampak: 'gambar', langkah: g.map((q, i) => ({ k: q.bunyi || 'k-' + q.kata.join(''), g: i, ikut: true })) }] };
 }
 // Nama huruf untuk pendamping.
 const SEBUT = { b: 'be', c: 'ce', d: 'de', f: 'ef', g: 'ge', h: 'ha', j: 'je', k: 'ka', l: 'el', m: 'em', n: 'en', p: 'pe', q: 'ki', r: 'er', s: 'es', t: 'te', v: 'fe', w: 'we', x: 'eks', y: 'ye', z: 'zet', ng: 'nga', ny: 'nya' };
@@ -187,7 +189,7 @@ let kartuKe = 0;
 // Selesai dengan 'lanjut' atau 'keluar'.
 function kartuBelajar(m, batal = () => false, terdengar = () => { }, warna = 'biru') {
   const c = isiKartu(m), no = ++kartuKe, el = $('kenal'), mati = () => no !== kartuKe || el.hidden || batal();
-  el.innerHTML = `<button class="bulat" id="kenal-tutup" aria-label="Keluar">${$('rumah').innerHTML}</button><div class="ubin ${c.jenis}">${c.ubin.map(u => `<b>${u}</b>`).join('')}</div>${c.suku?.length ? `<div class="sukuan">${c.suku.map(q => `<button data-k="s-${q}">${graf(q).map(h => h === m.slice(2) ? `<mark>${h}</mark>` : h).join('')}</button>`).join('')}</div>` : ''}<div class="contoh">${c.gambar.map((q, i) => `<button style="--i:${i}" data-k="k-${q.kata.join('')}">${svgGambar(q.kata.join(''))}<span>${q.kata.map((k, j) => j === q.ke ? `<mark>${k}</mark>` : k).join('')}</span></button>`).join('')}</div><div class="giliran"><span class="mulutku">${svgGambar('mulut')}</span><button class="bulat" id="kenal-ulang" aria-label="Ulangi">${IKON.ulang}</button><button class="bulat" id="kenal-lanjut" aria-label="Lanjut">${IKON.lanjut}</button></div>${setel.bacakan ? `<p>Ayah/Ibu: ${c.ibu}</p>` : ''}`;
+  el.innerHTML = `<button class="bulat" id="kenal-tutup" aria-label="Keluar">${$('rumah').innerHTML}</button><div class="ubin ${c.jenis}">${c.ubin.map(u => `<b>${u}</b>`).join('')}</div>${c.suku?.length ? `<div class="sukuan">${c.suku.map(q => `<button data-k="s-${q}">${graf(q).map(h => h === m.slice(2) ? `<mark>${h}</mark>` : h).join('')}</button>`).join('')}</div>` : ''}<div class="contoh${c.gambar.length > 3 ? ' baris5' : ''}">${c.gambar.map((q, i) => `<button style="--i:${i}" data-k="${q.bunyi || 'k-' + q.kata.join('')}">${svgGambar(q.kata.join(''))}<span>${q.kata.map((k, j) => j === q.ke ? `<mark>${k}</mark>` : k).join('')}</span></button>`).join('')}</div><div class="giliran"><span class="mulutku">${svgGambar('mulut')}</span><button class="bulat" id="kenal-ulang" aria-label="Ulangi">${IKON.ulang}</button><button class="bulat" id="kenal-lanjut" aria-label="Lanjut">${IKON.lanjut}</button></div>${setel.bacakan ? `<p>Ayah/Ibu: ${c.ibu}</p>` : ''}`;
   el.className = 'layar taman ' + warna; el.hidden = false; const gil = el.querySelector('.giliran'), U = [...el.querySelectorAll('.ubin b')], D = [...el.querySelectorAll('.contoh button')], Q = [...el.querySelectorAll('.sukuan button')];
   let putaran = 0;
   const nyala = l => { for (const e of [...U, ...D, ...Q]) e.classList.toggle('nyala', l.includes(e)); };

@@ -35,6 +35,15 @@ export const AWAL = {
   p: ['pi-sang', 'po-hon', 'pa-ku'], g: ['ga-jah', 'gi-gi', 'gi-tar'], r: ['ro-ket', 'ro-bot', 'ru-mah'], j: ['ja-gung', 'ja-ri'],
   h: ['ha-ri-mau', 'hu-jan', 'hi-u'], c: ['cu-mi', 'ca-be', 'ci-cak'], y: ['yo-yo'], w: ['wa-jan', 'wor-tel'], ny: ['nya-muk'], f: ['fo-to'], v: ['vas'], z: ['ze-bra'],
 };
+// Contoh kata di menu abjad: satu untuk tiap suku kata, berurutan a i u e o. '-' berarti belum ada kata yang pas.
+// Sebuah baris baru tampil setelah gambar dan suaranya tersedia.
+export const CONTOH = Object.fromEntries(Object.entries({
+  b: 'batu bintang buku bebek bola', c: 'cabe cicak cumi ceri coklat', d: 'dadu dino duku delman domba', f: '- - - - foto',
+  g: 'gajah gigi gunung gembok gorila', h: 'harimau hiu hujan helikopter hotel', j: 'jagung jilbab jus jeli -', k: 'kuda kiwi kucing keju kopi',
+  l: 'labu lilin lumbalumba lemon loli', m: 'mata mi mulut meja mobil', n: 'nanas ninja nuri nenek nol', p: 'paku pisang pulpen pensil pohon',
+  r: 'raja - rusa rel roti', s: 'sapi siput susu sendok sosis', t: 'tahu tikus tupai teko topi', v: 'vas vila - - voli',
+  w: 'wajan - - - wortel', y: '- - - - yoyo', z: '- - - zebra -',
+}).map(([h, s]) => [h, s.split(' ').map((kata, i) => kata === '-' ? null : { suku: h + VOKAL[i], kata }).filter(Boolean)]));
 const TAMBAHAN = ['mu-lut', 'mo-bil', 'mo-nyet', 'si-put', 'si-kat', 'su-rat', 'so-sis', 'be-bek', 'bo-tol', 'bu-lan', 'la-ba', 'li-lin', 'le-mon', 'lo-li', 'ki-wi', 'ku-ra', 'ke-ju', 'ko-per', 'ti-kus', 'tu-pai', 'te-ko', 'to-mat', 'na-nas', 'nu-ri', 'ne-nek', 'pi-sang', 'po-hon', 'ga-jah', 'gi-tar', 'gu-nung', 'go-ri-la', 'la-ri', 'ru-mah', 'ro-ket', 'ro-bot', 'ja-gung', 'ha-ri-mau', 'hu-jan', 'he-li-kop-ter', 'ho-tel', 'ca-cing', 'ci-cak', 'ce-ri', 'cu-mi', 'co-klat', 'ba-yi', 'wa-jan'];
 
 
@@ -51,4 +60,4 @@ for (const s in PETUNJUK) PETUNJUK[s].sort((a, b) => a.ke - b.ke);
 export const sukuKelompok = i => (KELOMPOK[i].unit || KELOMPOK[i].huruf.flatMap(h => VOKAL.map(v => h + v)).filter(s => PETUNJUK[s]));
 export const DILATIH = {}; // suku kata -> kelompok pertama yang melatihnya
 KELOMPOK.forEach((_, i) => { for (const s of sukuKelompok(i)) DILATIH[s] ??= i; });
-export const GAMBAR = [...new Set([...Object.keys(KATA).filter(k => KATA[k].gambar), ...TAMBAHAN.map(polos), ...Object.values(AWAL).flat().map(polos)])];
+export const GAMBAR = [...new Set([...Object.values(CONTOH).flat().map(c => c.kata), ...Object.keys(KATA).filter(k => KATA[k].gambar), ...TAMBAHAN.map(polos), ...Object.values(AWAL).flat().map(polos)])];
