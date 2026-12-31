@@ -1,0 +1,20 @@
+services:
+  belajar-baca:
+    build: .
+    container_name: belajar-baca
+    restart: unless-stopped
+    # Hanya bisa diakses dari server ini sendiri. Jalan masuk dari luar lewat Tailscale Funnel.
+    ports:
+      - "127.0.0.1:${PORT_LOKAL:-3480}:8080"
+    environment:
+      KODE_KELUARGA: ${KODE_KELUARGA:?Isi KODE_KELUARGA di berkas .env}
+      TZ: Asia/Makassar
+    volumes:
+      - catatan:/data
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+volumes:
+  catatan:
+    name: belajar-baca-catatan
